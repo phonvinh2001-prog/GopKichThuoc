@@ -7,11 +7,16 @@ function printCutBar(pattern){
 }
 function buildPrintReport(result,items){
   const input=new Map();(result.inputItems||items).forEach(i=>input.set(i.length,(input.get(i.length)||0)+i.quantity));
+  const patternsByLength=new Map();
+  for(const pattern of result.patterns)for(const length of new Set(pattern.cuts)){
+    if(!patternsByLength.has(length))patternsByLength.set(length,[]);
+    patternsByLength.get(length).push(pattern.id);
+  }
   const date=new Date().toLocaleString('vi-VN'),mode={custom:'Đặt phôi theo mẫu ghép',fixed:'Phôi cố định',standard:'Phôi theo khoảng'}[result.config.stockMode];
   const warnings=result.warnings.filter(w=>w.patternId);
   return `<header class="print-title"><div><h1>PHIẾU SẢN XUẤT & CẮT THANH</h1><p>GopKichThuoc · ${date}</p></div><div>${mode}<br><strong>Đơn vị: mm</strong></div></header>
   <div class="print-totals"><span>Chi tiết: <b>${result.totalItems}</b></span><span>Mẫu cắt: <b>${result.patterns.length}</b></span><span>Phôi mới: <b>${result.newStocks} thanh</b></span><span>Dư: <b>${mm(result.totalWaste)} mm</b></span></div>
-  <h2>1. KÍCH THƯỚC KHÁCH YÊU CẦU</h2>${printTable(['STT','Chiều dài (mm)','Số lượng chi tiết','Tổng dài (m)'],[...[...input].sort((a,b)=>b[0]-a[0]).map(([l,q],i)=>[i+1,mm(l),q,mm(l*q/1000)]),['','TỔNG',result.totalItems,mm(result.totalUsed/1000)]])}
+  <h2>1. KÍCH THƯỚC KHÁCH YÊU CẦU</h2>${printTable(['STT','Chiều dài (mm)','Số lượng chi tiết','Tổng dài (m)','Mã mẫu cắt'],[...[...input].sort((a,b)=>b[0]-a[0]).map(([l,q],i)=>[i+1,mm(l),q,mm(l*q/1000),(patternsByLength.get(l)||[]).join(', ')]),['','TỔNG',result.totalItems,mm(result.totalUsed/1000),'']]).replace('<table>','<table class="print-request-table">')}
   <h2>2. ĐẶT PHÔI NHÀ MÁY</h2>${printTable(['Chiều dài phôi (mm)','Số thanh','Mã mẫu cắt'],result.summary.filter(s=>!s.isExisting).sort((a,b)=>a.length-b.length).map(s=>[mm(s.length),s.quantity,result.patterns.filter(p=>!p.isExisting&&p.length===s.length).map(p=>p.id).join(', ')]))}
   ${result.summary.some(s=>s.isExisting)?`<h3>Thanh lấy từ tồn kho</h3>${printTable(['Chiều dài (mm)','Số thanh'],result.summary.filter(s=>s.isExisting).map(s=>[mm(s.length),s.quantity]))}`:''}
   <p class="print-config">Mạch cắt giữa các đoạn: <b>${mm(result.config.kerf)} mm</b>. Dự phòng/phôi mới: <b>${mm(result.config.stockMode==='standard'?0:result.config.endAllowance||0)} mm</b>. Ngưỡng cảnh báo dư: <b>${mm(result.config.maxWaste)} mm/thanh</b>.</p>

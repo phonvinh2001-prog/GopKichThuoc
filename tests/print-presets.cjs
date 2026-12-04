@@ -6,6 +6,13 @@ const run=s=>vm.runInContext(s,ctx);
 run(`globalThis.c={stockMode:'fixed',productionMode:'simple',fixedLength:6000,minLength:2000,maxLength:6000,stepSize:100,maxTypes:2,maxStockTypes:3,kerf:5,maxWaste:500,endAllowance:10,orderIncrement:1,mergeTolerance:0};globalThis.items=[{length:2300,quantity:2},{length:2300,quantity:1},{length:1130,quantity:2}];globalThis.r=new CuttingOptimizer().optimize(items,c);globalThis.html=buildPrintReport(r,[]);`);
 const html=run('html');assert(html.includes('KÍCH THƯỚC KHÁCH YÊU CẦU'));assert(html.includes('ĐẶT PHÔI NHÀ MÁY'));assert(html.includes('HƯỚNG DẪN CẮT'));assert(html.includes('<svg'));assert(html.includes('stroke="black"'));
 const guidance=html.slice(html.indexOf('<section class="print-patterns">'));
+// A requested length can occur repeatedly in one recipe and in several recipes,
+// including inventory. List each recipe once, using its final displayed ID.
+const mapped=run(`buildPrintReport({...r,patterns:[{id:'A01',length:6000,cuts:[2300,2300],count:1,remaining:1395},{id:'A02',length:4000,cuts:[2300,1130],count:1,remaining:565,isExisting:true},{id:'A03',length:6000,cuts:[1130],count:1,remaining:4870}]},[])`);
+const requestTable=mapped.match(/<table class="print-request-table">[\s\S]*?<\/table>/)[0];
+assert(requestTable.includes('<th>Mã mẫu cắt</th>'));
+assert(requestTable.includes('<td>2.300</td><td>3</td><td>6,9</td><td>A01, A02</td>'));
+assert(requestTable.includes('<td>1.130</td><td>2</td><td>2,26</td><td>A02, A03</td>'));
 assert(guidance.includes('PHÔI 6.000 mm'));assert(guidance.includes('LẶP '));assert(guidance.includes('2.300 mm × '));assert(guidance.includes('Dư / thanh:'));
 for(const redundant of ['<table>','Chi tiết / mỗi thanh','Chi tiết / cả mẫu','Nguồn:','Dự phòng:','Lặp đúng số thanh'])assert(!guidance.includes(redundant));
 // Input snapshot is included even if the caller passes an empty current list.
