@@ -1,9 +1,13 @@
 function printTable(headers,rows){return `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(value=>`<td>${value}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
 function printCutBar(pattern){
   const width=680,height=42,total=pattern.length;let x=0;
+  const hatchId=`cut-hatch-${pattern.id.replace(/[^a-zA-Z0-9_-]/g,'')}`;
+  const hatchPaths=['M0 8L8 0','M0 0L8 8','M0 8L8 0M0 0L8 8'];
+  const hatchTypes=new Map([...new Set(pattern.cuts)].map((length,index)=>[length,index%hatchPaths.length]));
+  const hatchDefs=hatchPaths.map((path,index)=>`<pattern id="${hatchId}-${index}" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="white"/><path d="${path}" stroke="#aaa" stroke-width="1"/></pattern>`).join('');
   const kerf=Math.max(0,total-pattern.cuts.reduce((s,l)=>s+l,0)-pattern.remaining-(pattern.allowance||0))/Math.max(1,pattern.cuts.length-1);
-  const segments=pattern.cuts.map((length,index)=>{const gap=index?width*kerf/total:0;const gapRect=gap?`<rect x="${x}" y="1" width="${gap}" height="${height-2}" fill="black"/>`:'';x+=gap;const w=width*length/total,rect=`<rect x="${x}" y="1" width="${w}" height="${height-2}" fill="white" stroke="black" stroke-width="1"/>${w>48?`<text x="${x+w/2}" y="26" text-anchor="middle" font-size="13" fill="black">${mm(length)}</text>`:''}`;x+=w;return gapRect+rect;}).join('');
-  return `<svg class="print-bar" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ ${pattern.id}">${segments}${x<width?`<rect x="${x}" y="1" width="${width-x}" height="${height-2}" fill="white" stroke="black" stroke-dasharray="3 3"/>`:''}</svg>`;
+  const segments=pattern.cuts.map((length,index)=>{const gap=index?width*kerf/total:0;const gapRect=gap?`<rect x="${x}" y="1" width="${gap}" height="${height-2}" fill="black"/>`:'';x+=gap;const w=width*length/total,rect=`<rect x="${x}" y="1" width="${w}" height="${height-2}" fill="url(#${hatchId}-${hatchTypes.get(length)})" stroke="black" stroke-width="1"/>${w>48?`<text x="${x+w/2}" y="26" text-anchor="middle" font-size="13" font-weight="bold" fill="black" stroke="white" stroke-width="3" paint-order="stroke">${mm(length)}</text>`:''}`;x+=w;return gapRect+rect;}).join('');
+  return `<svg class="print-bar" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ ${pattern.id}"><defs>${hatchDefs}</defs>${segments}${x<width?`<rect x="${x}" y="1" width="${width-x}" height="${height-2}" fill="white" stroke="black" stroke-dasharray="3 3"/>`:''}</svg>`;
 }
 function buildPrintReport(result,items){
   const input=new Map();(result.inputItems||items).forEach(i=>input.set(i.length,(input.get(i.length)||0)+i.quantity));
@@ -22,7 +26,7 @@ function buildPrintReport(result,items){
   <p class="print-config">Mạch cắt giữa các đoạn: <b>${mm(result.config.kerf)} mm</b>. Dự phòng/phôi mới: <b>${mm(result.config.stockMode==='standard'?0:result.config.endAllowance||0)} mm</b>. Ngưỡng cảnh báo dư: <b>${mm(result.config.maxWaste)} mm/thanh</b>.</p>
   ${warnings.length?`<h3>Các mẫu cần kiểm tra đoạn dư</h3>${printTable(['Mẫu','Số thanh','Dư / thanh (mm)','Dư (% phôi)'],warnings.map(w=>[w.patternId,w.count,mm(w.remaining),w.percent.toFixed(1)+'%']))}`:'<p>Không có mẫu vượt ngưỡng cảnh báo dư.</p>'}
   <section class="print-patterns"><h2>3. HƯỚNG DẪN CẮT TẠI XƯỞNG</h2>
-  ${result.patterns.map(p=>`<article class="print-pattern"><div class="print-pattern-title"><h3>${p.id} · PHÔI ${mm(p.length)} mm</h3><strong>LẶP ${p.count} THANH</strong></div><p class="print-recipe">${patternRecipe(p.cuts).map(([l,n])=>`${mm(l)} mm × ${n}`).join(' + ')}</p>${printCutBar(p)}<div class="print-pattern-remainder">Dư / thanh: <b>${mm(p.remaining)} mm</b></div></article>`).join('')}</section>`;
+  ${result.patterns.map(p=>`<article class="print-pattern"><div class="print-pattern-title"><h3>${p.id} · PHÔI ${mm(p.length)} mm</h3><strong>LẶP ${p.count} THANH</strong></div><div class="print-pattern-info"><p class="print-recipe">${patternRecipe(p.cuts).map(([l,n])=>`${mm(l)} mm × ${n}`).join(' + ')}</p><div class="print-pattern-remainder">Dư / thanh: <b>${mm(p.remaining)} mm</b></div></div>${printCutBar(p)}</article>`).join('')}</section>`;
 }
 App.prototype.preparePrintReport=function(){
   const target=document.getElementById('printReport');

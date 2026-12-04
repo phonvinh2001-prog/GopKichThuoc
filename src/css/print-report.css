@@ -30,5 +30,6 @@
   #printReport .print-pattern-title strong{font-size:12pt;white-space:nowrap}
   #printReport .print-recipe{font-size:13pt;font-weight:700;margin:8pt 0}
   #printReport .print-bar{width:100%;height:auto;max-height:32pt;display:block;margin:6pt 0}
-  #printReport .print-pattern-remainder{text-align:right;font-size:10pt;border-top:.7pt solid #555;padding-top:5pt}
+  #printReport .print-pattern-info{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:12pt}
+  #printReport .print-pattern-remainder{text-align:right;font-size:10pt;white-space:nowrap;margin-left:auto;margin-bottom:6pt}
 }

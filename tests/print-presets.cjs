@@ -14,6 +14,10 @@ assert(requestTable.includes('<th>Mã mẫu cắt</th>'));
 assert(requestTable.includes('<td>2.300</td><td>3</td><td>6,9</td><td>A01, A02</td>'));
 assert(requestTable.includes('<td>1.130</td><td>2</td><td>2,26</td><td>A02, A03</td>'));
 assert(guidance.includes('PHÔI 6.000 mm'));assert(guidance.includes('LẶP '));assert(guidance.includes('2.300 mm × '));assert(guidance.includes('Dư / thanh:'));
+assert(guidance.indexOf('Dư / thanh:')<guidance.indexOf('<svg'));
+const hatched=run(`printCutBar({id:'A15',length:6000,cuts:[3015,1706,890,890],remaining:380})`);
+assert(hatched.includes('url(#cut-hatch-A15-0)'));assert(hatched.includes('url(#cut-hatch-A15-1)'));
+assert.equal((hatched.match(/url\(#cut-hatch-A15-2\)/g)||[]).length,2);
 for(const redundant of ['<table>','Chi tiết / mỗi thanh','Chi tiết / cả mẫu','Nguồn:','Dự phòng:','Lặp đúng số thanh'])assert(!guidance.includes(redundant));
 // Input snapshot is included even if the caller passes an empty current list.
 assert(html.includes('<td>2.300</td><td>3</td>'));for(const p of run('r.patterns'))assert(html.includes(p.id));
