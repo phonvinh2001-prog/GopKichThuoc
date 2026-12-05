@@ -8,9 +8,16 @@ App.prototype.renderCuttingDiagram=function(stocks){
   const groups=r&&r.stocks===stocks?r.patterns:productionPatterns(stocks);
   const threshold=r?.config.maxWaste??this.config.maxWaste;
   const query=document.getElementById('cutSearch').value.trim().toLowerCase();
-  const visible=groups.filter(g=>!query||g.id.toLowerCase().includes(query)||g.cuts.some(l=>String(l).includes(query)));
+  const requestedLength=/^\d+(?:[.,]\d+)?$/.test(query)?Number(query.replace(',','.')):null;
+  const visible=groups.filter(g=>!query||(requestedLength!==null?g.cuts.includes(requestedLength):g.id.toLowerCase().includes(query)));
   const el=document.getElementById('cuttingDiagram');el.style.display='block';
   document.getElementById('searchStatus').textContent=`${visible.length}/${groups.length} mẫu · In / Excel: toàn bộ lô`;
+  const lookup=document.getElementById('cutLookup');
+  lookup.hidden=!query;
+  if(query){
+    const total=requestedLength===null?0:visible.reduce((sum,g)=>sum+g.cuts.filter(l=>l===requestedLength).length*g.count,0);
+    lookup.innerHTML=`<h3>${requestedLength===null?'Mẫu cắt phù hợp':`Kích thước ${mm(requestedLength)} mm · ${total} chi tiết`}</h3>${visible.length?`<div class="cut-lookup-list">${visible.map(g=>`<a href="#pattern-${g.id}" onclick="app.jumpToPattern('${g.id}');return false;"><strong>${g.id} · Lấy phôi ${mm(g.length)} mm</strong><span>${g.isExisting?'Tồn kho':'Đặt mới'} · ${g.count} thanh · ${requestedLength===null?'':`${g.cuts.filter(l=>l===requestedLength).length} chi tiết/thanh · `}Dư ${mm(g.remaining)} mm/thanh</span><small>Cắt mỗi thanh: ${patternRecipe(g.cuts).map(([l,n])=>`${mm(l)} × ${n}`).join(' + ')} mm</small></a>`).join('')}</div>`:'<p>Không có mẫu cắt phù hợp. Kiểm tra kích thước đã nhập trong danh sách yêu cầu.</p>'}`;
+  }else lookup.innerHTML='';
   el.innerHTML=groups.map(g=>{
     const recipe=patternRecipe(g.cuts),over=g.remaining>threshold+1e-7;
     const used=g.cuts.reduce((s,l)=>s+l,0),kerf=Math.max(0,g.length-used-g.remaining-(g.allowance||0));

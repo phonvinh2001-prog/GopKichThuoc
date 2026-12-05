@@ -143,6 +143,7 @@ App.prototype.invalidateResult=function(){
   this.currentResult=null;
   for(const id of ['btnExportExcel','btnPrint'])document.getElementById(id).disabled=true;
   for(const id of ['cuttingDiagram','summaryTable','warningsArea'])document.getElementById(id).style.display='none';
+  document.getElementById('cutLookup').hidden=true;
   document.getElementById('statsArea').textContent='Dữ liệu đã đổi. Hãy tính lại trước khi phát hành phiếu cắt.';
 };
 for(const name of ['renderItems','renderStocks']){const base=App.prototype[name];App.prototype[name]=function(...args){this.invalidateResult();return base.apply(this,args);};}
