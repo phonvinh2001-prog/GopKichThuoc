@@ -34,3 +34,5 @@ input:disabled,select:disabled {background:#f1f4f6;color:#83909a;cursor:not-allo
 #settings .setup-card .hint{font-size:11px;line-height:1.6;margin:10px 0 0}
 #settings input:focus-visible,#settings select:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
 @media(max-width:420px){#settings .setup-card .form-row{grid-template-columns:1fr}}
+
+.lookup-card{background:white;border:1px solid #c9e3dc;border-radius:8px;padding:12px;min-width:0}.lookup-card strong{color:#145d53}.lookup-card p{margin:5px 0}.lookup-card summary{padding:10px 0;color:#0f766e}.lookup-card .stock-bar{width:100%;overflow:hidden}#lookupCalculate{margin-top:8px}#lookupCalculate[hidden]{display:none}.main-grid>*{min-width:0}@media(max-width:800px){.main-grid{grid-template-columns:minmax(0,1fr)}.template-bar select{min-width:0}}

@@ -96,7 +96,7 @@ function syncStockModeUI(){
   document.getElementById('stepSizeField').hidden=mode!=='standard';
   document.getElementById('maxStockTypesField').hidden=fixed;
   document.getElementById('stockTypeHint').hidden=fixed;
-  document.getElementById('maxStockTypesLabel').textContent='Tối đa số loại phôi';
+  document.getElementById('maxStockTypesLabel').textContent='Số chiều dài phôi đặt hàng tối đa';
   document.getElementById('stockTypeHint').textContent=custom?'Chỉ thêm chiều dài đặt hàng khi giảm dư cho nhiều thanh; không vượt quá giới hạn đã chọn.':'Giới hạn số chiều dài phôi mới được sử dụng.';
   const simple=document.getElementById('productionMode').value!=='material';
   document.getElementById('maxTypesField').hidden=!simple;document.getElementById('maxTypes').disabled=!simple;

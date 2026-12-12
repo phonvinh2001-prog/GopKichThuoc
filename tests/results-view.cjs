@@ -8,6 +8,8 @@ assert.equal(run('r.warnings.length'),3);assert.equal(run('r.warnings.reduce((s,
 for(const w of run('r.warnings')){const pattern=run(`r.patterns.find(p=>p.id==='${w.patternId}')`);assert.equal(w.count,pattern.count);assert.equal(w.remaining,pattern.remaining);assert(get('warningsArea').innerHTML.includes(w.patternId));assert(get('cuttingDiagram').innerHTML.includes(`id="pattern-${w.patternId}"`));}
 assert(!get('warningsArea').innerHTML.includes('#68'));assert(!get('warningsArea').innerHTML.includes('WARNING'));
 get('cutSearch').value='no match';run('app.renderCuttingDiagram(r.stocks)');assert(get('cuttingDiagram').innerHTML.includes('search-hidden'));
+for (const value of ['2300','2.300','2.300 mm']) assert.equal(run('lookupLength('+JSON.stringify(value)+')'),2300);
+assert.equal(run('lookupLength("1.250,5")'),1250.5);
 get('cutSearch').value='2300';run('app.renderCuttingDiagram(r.stocks)');assert(get('cutLookup').innerHTML.includes('Lấy phôi 6.000 mm'));assert(get('cutLookup').innerHTML.includes('3 chi tiết'));assert(!get('cutLookup').innerHTML.includes('2.650 ×'));
 get('cutSearch').value='230';run('app.renderCuttingDiagram(r.stocks)');assert(get('cutLookup').innerHTML.includes('Không có mẫu cắt phù hợp'));
 const id=run('r.patterns[0].id');run(`app.jumpToPattern('${id}')`);assert.equal(get('cutSearch').value,'');assert.equal(get(`pattern-${id}`).focused,true);
