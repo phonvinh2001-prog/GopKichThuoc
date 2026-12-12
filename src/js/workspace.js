@@ -78,7 +78,7 @@ App.prototype.setupEventListeners=function(){
 };
 
 const renderProductionResult=App.prototype.renderResults;
-App.prototype.renderResults=function(r){renderProductionResult.call(this,r);const el=document.getElementById('factoryOrder');el.hidden=false;el.innerHTML='<h3>Đặt phôi cho nhà máy</h3><table><thead><tr><th>Chiều dài đặt (mm)</th><th>Số thanh</th><th>Mẫu cắt tại xưởng</th></tr></thead><tbody>'+r.summary.filter(s=>!s.isExisting).sort((a,b)=>a.length-b.length).map(s=>'<tr><td>'+s.length+'</td><td>'+s.quantity+'</td><td>'+r.patterns.filter(g=>!g.isExisting&&g.length===s.length).map(g=>g.id).join(', ')+'</td></tr>').join('')+'</tbody></table>';};
+App.prototype.renderResults=function(r){renderProductionResult.call(this,r);const el=document.getElementById('factoryOrder');el.hidden=false;el.innerHTML='<h3>Đặt phôi cho nhà máy</h3><table><thead><tr><th>Chiều dài đặt (mm)</th><th>Số thanh</th><th>Mẫu cắt tại công trình</th></tr></thead><tbody>'+r.summary.filter(s=>!s.isExisting).sort((a,b)=>a.length-b.length).map(s=>'<tr><td>'+s.length+'</td><td>'+s.quantity+'</td><td>'+r.patterns.filter(g=>!g.isExisting&&g.length===s.length).map(g=>g.id).join(', ')+'</td></tr>').join('')+'</tbody></table>';};
 const invalidateProduction=App.prototype.invalidateResult;
 App.prototype.invalidateResult=function(){invalidateProduction.call(this);document.getElementById('factoryOrder').hidden=true;};
 

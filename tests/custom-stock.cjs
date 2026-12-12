@@ -6,7 +6,7 @@ function run(items,options={}){
   const r=vm.runInContext(`new CuttingOptimizer().optimize(${JSON.stringify(items)},${JSON.stringify(c)})`,ctx);
   const actual=new Map(),expected=new Map();for(const i of items)expected.set(i.length,(expected.get(i.length)||0)+i.quantity);
   for(const s of r.stocks){assert(s.length>=c.minLength&&s.length<=c.maxLength);assert(s.remaining>=-1e-6);assert(new Set(s.cuts).size<=c.maxTypes);assert(Math.abs(s.length/c.orderIncrement-Math.round(s.length/c.orderIncrement))<1e-6);
-    assert(Math.abs(s.cuts.reduce((a,b)=>a+b,0)+(s.cuts.length-1)*c.kerf+s.allowance+s.remaining-s.length)<1e-6);for(const l of s.cuts)actual.set(l,(actual.get(l)||0)+1);}
+    assert(Math.abs(s.cuts.reduce((a,b)=>a+b,0)+(s.cuts.length-1)*c.kerf+s.tailKerf+s.allowance+s.remaining-s.length)<1e-6);for(const l of s.cuts)actual.set(l,(actual.get(l)||0)+1);}
   assert.deepEqual(actual,expected);assert(Math.abs(r.totalUsed+r.kerfLoss+r.allowanceLoss+r.totalWaste-r.totalLength)<1e-6);return r;
 }
 const input=[{length:1500,quantity:124},{length:3580,quantity:12},{length:2250,quantity:32}];

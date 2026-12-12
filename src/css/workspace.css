@@ -36,3 +36,4 @@ input:disabled,select:disabled {background:#f1f4f6;color:#83909a;cursor:not-allo
 @media(max-width:420px){#settings .setup-card .form-row{grid-template-columns:1fr}}
 
 .lookup-card{background:white;border:1px solid #c9e3dc;border-radius:8px;padding:12px;min-width:0}.lookup-card strong{color:#145d53}.lookup-card p{margin:5px 0}.lookup-card summary{padding:10px 0;color:#0f766e}.lookup-card .stock-bar{width:100%;overflow:hidden}#lookupCalculate{margin-top:8px}#lookupCalculate[hidden]{display:none}.main-grid>*{min-width:0}@media(max-width:800px){.main-grid{grid-template-columns:minmax(0,1fr)}.template-bar select{min-width:0}}
+.plan-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}#siteViewer{margin:auto;border:0;border-radius:.75rem;padding:1.25rem;width:min(94vw,44rem);max-height:90vh;overflow:auto}#siteViewer::backdrop{background:#172d3b99}#closeSitePlan{float:right}#siteRows{display:grid;gap:.6rem;margin-top:1rem}#siteRows svg{display:block;width:100%}

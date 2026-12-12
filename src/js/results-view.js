@@ -23,6 +23,7 @@ App.prototype.renderCuttingDiagram=function(stocks){
   document.getElementById('searchStatus').textContent=`${visible.length}/${groups.length} mẫu · In / Excel: toàn bộ lô`;
   const lookup=document.getElementById('cutLookup');
   document.getElementById('lookupCalculate').hidden=true;
+  document.getElementById('saveSitePlan').disabled=false;
   lookup.hidden=!query;
   if(query){
     const total=requestedLength===null?0:visible.reduce((sum,g)=>sum+g.cuts.filter(l=>l===requestedLength).length*g.count,0);

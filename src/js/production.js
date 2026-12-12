@@ -79,6 +79,13 @@ CuttingOptimizer.prototype.optimize = function(items, config, inventory=[]) {
     const best=this.productionStockSearch(remaining,c,c.maxTypes);
     result=this.combineResults(used,best,this.expandItems(items).length,c);
   }
+  // A final saw pass separates any offcut. At the edge, only the
+  // material still on the bar is lost to the blade.
+  for (const stock of result.stocks) {
+    stock.tailKerf = Math.min(c.kerf, Math.max(0, stock.remaining));
+    stock.remaining = Math.max(0, stock.remaining - stock.tailKerf);
+  }
+  result.totalWaste = result.stocks.reduce((sum, stock) => sum + stock.remaining, 0);
   result.patterns=productionPatterns(result.stocks);
   result.inputItems=items.map(i=>({...i}));
   result.allowanceLoss=result.stocks.reduce((sum,s)=>sum+(s.allowance||0),0);
@@ -144,6 +151,7 @@ App.prototype.invalidateResult=function(){
   for(const id of ['btnExportExcel','btnPrint'])document.getElementById(id).disabled=true;
   for(const id of ['cuttingDiagram','summaryTable','warningsArea'])document.getElementById(id).style.display='none';
   document.getElementById('cutLookup').hidden=true;
+  document.getElementById('saveSitePlan').disabled=true;
   document.getElementById('lookupCalculate').hidden=false;
   document.getElementById('searchStatus').textContent='Dữ liệu đã đổi. Tạo lại phương án để tra phôi.';
   document.getElementById('statsArea').textContent='Dữ liệu đã đổi. Hãy tính lại trước khi phát hành phiếu cắt.';
@@ -179,6 +187,6 @@ ExportManager.prototype.exportToExcel=function(items,r){
   add('Xuất tồn',r.summary.filter(s=>s.isExisting).map(s=>({'Phôi mm':s.length,'Số thanh':s.quantity})));
   add('Tra cứu',r.patterns.flatMap(g=>[...new Set(g.cuts)].map(l=>({'Dài mm':l,'Mã mẫu':g.id,'SL mỗi thanh':g.cuts.filter(x=>x===l).length,'Tổng SL':g.cuts.filter(x=>x===l).length*g.count}))));
   add('Cảnh báo',r.warnings.map(w=>({'Mã mẫu':w.patternId||'','Số thanh':w.count??'','Dư mỗi thanh mm':w.remaining??'','Dư %':w.percent??'','Nội dung':w.message})));
-  add('Thông số',[{...r.config,'Quy tắc kerf':'Giữa các đoạn n−1; dư gia công dự phòng khai báo riêng','Tỷ lệ thành phẩm %':Number(r.efficiency),'Dư mm':r.totalWaste,'Kerf mm':r.kerfLoss}]);
+  add('Thông số',[{...r.config,'Quy tắc kerf':'Giữa các đoạn và khi tách đoạn dư; dự phòng tính riêng','Tỷ lệ thành phẩm %':Number(r.efficiency),'Dư mm':r.totalWaste,'Kerf mm':r.kerfLoss}]);
   XLSX.writeFile(wb,'Phieu_Cat_San_Xuat.xlsx');
 };
