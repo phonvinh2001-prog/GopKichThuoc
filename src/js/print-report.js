@@ -10,7 +10,11 @@ function printCutBar(pattern, prefix="cut-hatch"){
   const tailWidth=width*(pattern.tailKerf||0)/total;
   const tail=tailWidth?`<rect x="${x}" y="1" width="${tailWidth}" height="${height-2}" fill="black"/>`:'';
   x+=tailWidth;
-  return `<svg class="print-bar" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ ${pattern.id}"><defs>${hatchDefs}</defs>${segments}${tail}${x<width?`<rect x="${x}" y="1" width="${width-x}" height="${height-2}" fill="white" stroke="black" stroke-dasharray="3 3"/>`:''}</svg>`;
+  // Allowance is consumed material, not a reusable offcut: draw it apart from the remainder.
+  const allowanceWidth=width*(pattern.allowance||0)/total;
+  const allowance=allowanceWidth?`<rect x="${x}" y="1" width="${allowanceWidth}" height="${height-2}" fill="#d9d9d9" stroke="black" stroke-width="1"><title>Dự phòng ${mm(pattern.allowance)} mm</title></rect>`:'';
+  x+=allowanceWidth;
+  return `<svg class="print-bar" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ ${pattern.id}"><defs>${hatchDefs}</defs>${segments}${tail}${allowance}${x<width?`<rect x="${x}" y="1" width="${width-x}" height="${height-2}" fill="white" stroke="black" stroke-dasharray="3 3"/>`:''}</svg>`;
 }
 function buildPrintReport(result,items){
   const input=new Map();(result.inputItems||items).forEach(i=>input.set(i.length,(input.get(i.length)||0)+i.quantity));
